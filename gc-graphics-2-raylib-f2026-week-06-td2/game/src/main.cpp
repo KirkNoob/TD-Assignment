@@ -11,6 +11,7 @@ constexpr float SCREEN_SIZE = 800;
 
 constexpr int TILE_COUNT = 20;
 constexpr float TILE_SIZE = SCREEN_SIZE / TILE_COUNT;
+constexpr int MAX_TURRETS = 5;
 
 enum TileType : int
 {
@@ -242,6 +243,8 @@ int main()
     const int totalWaves = static_cast<int>(waveDefinitions.size());
     bool waveActive = false;
     int gold = 100;
+    int lives = 10;
+    bool gameOver = false;
     const int turretCost = 20;
 
     int enemiesSpawned = 0;
@@ -255,7 +258,8 @@ int main()
     {
         float dt = GetFrameTime();
         // Start the current wave when Space is pressed.
-        if (!waveActive &&
+        if (!gameOver &&
+            !waveActive &&
             currentWave <= totalWaves &&
             IsKeyPressed(KEY_SPACE))
         {
@@ -325,7 +329,8 @@ int main()
         }
 
         // Start the current wave when Space is pressed.
-        if (!waveActive &&
+        if (!gameOver &&
+            !waveActive &&
             currentWave <= totalWaves &&
             IsKeyPressed(KEY_SPACE))
         {
@@ -339,7 +344,6 @@ int main()
         clickedCell.col = (int)(mousePosition.x / TILE_SIZE);
         clickedCell.row = (int)(mousePosition.y / TILE_SIZE);
 
-        // Add turret.
          // Add turret
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
@@ -373,21 +377,21 @@ int main()
                 switch (turret.type)
                 {
                 case RIFLE_TURRET:
-                    turret.range = 200.0f;
-                    turret.fireRate = 0.75f;
-                    turret.bulletSpeed = 400.0f;
+                    turret.range = 500.0f;
+                    turret.fireRate = 1.00f;
+                    turret.bulletSpeed = 1000.0f;
                     break;
 
                 case MACHINEGUN_TURRET:
-                    turret.range = 100.0f;
-                    turret.fireRate = 0.1875f;
-                    turret.bulletSpeed = 400.0f;
+                    turret.range = 250.0f;
+                    turret.fireRate = 0.5f;
+                    turret.bulletSpeed = 1000.0f;
                     break;
 
                 case SNIPER_TURRET:
-                    turret.range = 800.0f;
+                    turret.range = 750.0f;
                     turret.fireRate = 1.5f;
-                    turret.bulletSpeed = 800.0f;
+                    turret.bulletSpeed = 2000.0f;
                     break;
                 }
 
@@ -422,46 +426,57 @@ int main()
         // Enemy movement
         for (Enemy& enemy : enemies)
         {
-            {
-                if (enemy.destroy)
-                    continue;
+            if (enemy.destroy)
+                continue;
 
+            // Check whether the enemy has already reached the end.
+            if (enemy.waypointIndex >= (int)waypoints.size())
+            {
+                enemy.destroy = true;
+                lives--;
+                continue;
+            }
+
+            Cell waypoint = waypoints[enemy.waypointIndex];
+
+            Vector2 targetPosition =
+                TileCenter(waypoint.row, waypoint.col);
+
+            Vector2 direction =
+                Vector2Normalize(targetPosition - enemy.position);
+
+            float distance =
+                Vector2Distance(enemy.position, targetPosition);
+
+            float movement = enemy.speed * dt;
+
+            if (distance <= movement)
+            {
+                enemy.position = targetPosition;
+                enemy.waypointIndex++;
+
+                // If enemy reaches the end, they despawn and you lose health
                 if (enemy.waypointIndex >= (int)waypoints.size())
                 {
                     enemy.destroy = true;
+                    lives--;
                     continue;
                 }
-
-                Cell waypoint = waypoints[enemy.waypointIndex];
-
-                Vector2 targetPosition =
-                    TileCenter(waypoint.row, waypoint.col);
-
-                Vector2 direction =
-                    Vector2Normalize(targetPosition - enemy.position);
-
-                float distance =
-                    Vector2Distance(enemy.position, targetPosition);
-
-                float movement = enemy.speed * dt;
-
-                if (distance <= movement)
-                {
-                    enemy.position = targetPosition;
-                    enemy.waypointIndex++;
-
-                    if (enemy.waypointIndex >= (int)waypoints.size())
-                        enemy.destroy = true;
-                }
-                else
-                {
-                    enemy.position += direction * movement;
-                }
-
-                // Remove enemies whose health has reached zero.
-                if (enemy.health <= 0.0f)
-                    enemy.destroy = true;
             }
+            else
+            {
+                enemy.position += direction * movement;
+            }
+
+            // Remove enemies whose health has reached zero.
+            if (enemy.health <= 0.0f)
+                enemy.destroy = true;
+        }
+        // Check for Game Over
+        if (lives <= 0)
+        {
+            lives = 0;
+            gameOver = true;
         }
 
         // Turret Targeting and firing
@@ -514,7 +529,7 @@ int main()
             }
         }
 
-        // Bullet Velocity
+        // Bullet info
         for (Bullet& bullet : bullets)
         {
             Vector2 bullet_velocity = bullet.direction * bullet.speed;
@@ -722,6 +737,14 @@ int main()
             TextFormat("Gold: %d", gold),
             10, 52, 20, GOLD
         );
+        // Life counter
+        DrawRectangle(5, 195, 150, 35, DARKGRAY);
+
+        DrawText(
+            TextFormat("Lives: %d", lives),
+            10, 202, 20,
+            lives <= 3 ? RED : WHITE
+        );
         // Turret selection menu
         DrawRectangle(5, 85, 280, 105, DARKGRAY);
 
@@ -753,6 +776,21 @@ int main()
                 selectedTurret == SNIPER_TURRET ? ">" : " "),
             10, 155, 16, sniperColor
         );
+        //Game Over
+        if (lives <= 0)
+        {
+            DrawRectangle(
+                0, 0,
+                (int)SCREEN_SIZE,
+                (int)SCREEN_SIZE,
+                Fade(BLACK, 0.7f)
+            );
+
+            DrawText(
+                "GAME OVER",
+                270, 350, 40, RED
+            );
+        }
         EndDrawing();
     }
     CloseWindow();
