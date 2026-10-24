@@ -115,34 +115,25 @@ enum EnemyType
 {
     BANDIT,
     ROGUE,
-    BRUTE
+    BRUTE,
+    BRIGAND,
+    CHIEF
 };
 const std::vector<std::vector<EnemyType>> waveDefinitions =
 {
     // Wave 1: 10 enemies
     {
-        BANDIT, BANDIT, BANDIT, BANDIT,
-        ROGUE,
-        BANDIT, BANDIT, BANDIT, BANDIT,
-        BRUTE
+        BANDIT, BANDIT, ROGUE, BANDIT, BANDIT, BRUTE, BANDIT, BANDIT, BANDIT, BRIGAND
     },
 
     // Wave 2: 15 enemies
     {
-        BRUTE, ROGUE, BANDIT, BANDIT, BANDIT,
-        BRUTE, ROGUE, BANDIT, BANDIT, BANDIT,
-        BRUTE, BANDIT, BANDIT, BANDIT, BANDIT
+        BANDIT, ROGUE, BRUTE, BANDIT, BRIGAND, BANDIT, ROGUE, BANDIT, BRUTE, BRIGAND, BANDIT, ROGUE, BANDIT, BRUTE, BRIGAND
     },
 
     // Wave 3: 20 enemies
     {
-        BRUTE, ROGUE, BANDIT,
-        BRUTE, ROGUE, BANDIT,
-        BRUTE, ROGUE, BANDIT,
-        BRUTE, ROGUE, BANDIT,
-        BRUTE, ROGUE, BANDIT,
-        BRUTE, ROGUE, BANDIT,
-        BRUTE, BRUTE
+        BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BANDIT, CHIEF
     }
 };
 struct Enemy
@@ -321,6 +312,19 @@ int main()
                     enemy.speed = 50.0f;
                     enemy.reward = 30;
                     break;
+                case BRIGAND:
+                    enemy.health = 200.0f;
+                    enemy.maxHealth = 200.0f;
+                    enemy.speed = 150.0f;
+                    enemy.reward = 40;
+                    break;
+
+                case CHIEF:
+                    enemy.health = 400.0f;
+                    enemy.maxHealth = 400.0f;
+                    enemy.speed = 100.0f;
+                    enemy.reward = 50;
+                    break;
                 }
 
                 enemies.push_back(enemy);
@@ -364,9 +368,11 @@ int main()
                 break;
             }
 
-            if (InBounds(clickedCell) &&
+            if (!gameOver &&
+                InBounds(clickedCell) &&
                 tiles[clickedCell.row][clickedCell.col] == GRASS &&
                 !HasTurretAt(clickedCell, turrets) &&
+                turrets.size() < MAX_TURRETS &&
                 gold >= selectedCost)
             {
                 Turret turret{};
@@ -599,6 +605,10 @@ int main()
             enemies.empty())
         {
             waveActive = false;
+
+            // Destroy all turrets without refunding gold.
+            turrets.clear();
+
             currentWave++;
 
             if (currentWave <= totalWaves)
@@ -677,6 +687,13 @@ int main()
             case BRUTE:
                 enemyColor = PURPLE;
                 break;
+            case BRIGAND:
+                enemyColor = ORANGE;
+                break;
+
+            case CHIEF:
+                enemyColor = BLACK;
+                break;
             }
 
             DrawCircleV(enemy.position, 15.0f, enemyColor);
@@ -744,6 +761,14 @@ int main()
             TextFormat("Lives: %d", lives),
             10, 202, 20,
             lives <= 3 ? RED : WHITE
+        );
+        // Turret counter
+        DrawRectangle(5, 235, 180, 35, DARKGRAY);
+
+        DrawText(
+            TextFormat("Turrets: %d / %d",
+                (int)turrets.size(), MAX_TURRETS),
+            10, 242, 20, WHITE
         );
         // Turret selection menu
         DrawRectangle(5, 85, 280, 105, DARKGRAY);
