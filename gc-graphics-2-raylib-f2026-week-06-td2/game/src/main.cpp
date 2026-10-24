@@ -126,14 +126,15 @@ const std::vector<std::vector<EnemyType>> waveDefinitions =
         BANDIT, BANDIT, ROGUE, BANDIT, BANDIT, BRUTE, BANDIT, BANDIT, BANDIT, BRIGAND
     },
 
-    // Wave 2: 15 enemies
+    // Wave 2: 20 enemies
     {
-        BANDIT, ROGUE, BRUTE, BANDIT, BRIGAND, BANDIT, ROGUE, BANDIT, BRUTE, BRIGAND, BANDIT, ROGUE, BANDIT, BRUTE, BRIGAND
+        BANDIT, ROGUE, BRUTE, BANDIT, BRIGAND, BANDIT, ROGUE, BANDIT, BRUTE, BRIGAND, BANDIT, ROGUE, BANDIT, BRUTE, BRIGAND, BANDIT, BRUTE, BRIGAND, BRUTE, CHIEF
     },
 
-    // Wave 3: 20 enemies
+    // Wave 3: 30 enemies
     {
-        BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BANDIT, CHIEF
+        BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BRUTE, ROGUE, BRIGAND, BANDIT, CHIEF, 
+        BANDIT, BANDIT, BRIGAND, BRUTE, ROGUE, ROGUE, BRUTE, BRIGAND, BRIGAND, CHIEF
     }
 };
 struct Enemy
@@ -241,7 +242,7 @@ int main()
     int enemiesSpawned = 0;
 
     float enemySpawnTimer = 0.0f;
-    float enemySpawnRate = 2.0f;
+    float enemySpawnRate = 0.5f;
 
     InitWindow(SCREEN_SIZE, SCREEN_SIZE, "Tower Defense");
     SetTargetFPS(60);
@@ -261,10 +262,10 @@ int main()
             selectedTurret = RIFLE_TURRET;
 
         if (IsKeyPressed(KEY_TWO))
-            selectedTurret = MACHINEGUN_TURRET;
+            selectedTurret = SNIPER_TURRET;
 
         if (IsKeyPressed(KEY_THREE))
-            selectedTurret = SNIPER_TURRET;
+            selectedTurret = MACHINEGUN_TURRET;
         // Spawn enemies only while a wave is active.
         if (waveActive &&
             currentWave <= totalWaves &&
@@ -300,29 +301,29 @@ int main()
                     break;
 
                 case ROGUE:
-                    enemy.health = 75.0f;
-                    enemy.maxHealth = 75.0f;
-                    enemy.speed = 200.0f;
+                    enemy.health = 50.0f;
+                    enemy.maxHealth = 50.0f;
+                    enemy.speed = 500.0f;
                     enemy.reward = 20;
                     break;
 
                 case BRUTE:
-                    enemy.health = 400.0f;
-                    enemy.maxHealth = 400.0f;
-                    enemy.speed = 50.0f;
+                    enemy.health = 500.0f;
+                    enemy.maxHealth = 500.0f;
+                    enemy.speed = 75.0f;
                     enemy.reward = 30;
                     break;
                 case BRIGAND:
-                    enemy.health = 200.0f;
-                    enemy.maxHealth = 200.0f;
+                    enemy.health = 250.0f;
+                    enemy.maxHealth = 250.0f;
                     enemy.speed = 150.0f;
                     enemy.reward = 40;
                     break;
 
                 case CHIEF:
-                    enemy.health = 400.0f;
-                    enemy.maxHealth = 400.0f;
-                    enemy.speed = 100.0f;
+                    enemy.health = 1000.0f;
+                    enemy.maxHealth = 1000.0f;
+                    enemy.speed = 50.0f;
                     enemy.reward = 50;
                     break;
                 }
@@ -360,11 +361,11 @@ int main()
                 break;
 
             case MACHINEGUN_TURRET:
-                selectedCost = 50;
+                selectedCost = 60;
                 break;
 
             case SNIPER_TURRET:
-                selectedCost = 80;
+                selectedCost = 40;
                 break;
             }
 
@@ -384,19 +385,19 @@ int main()
                 {
                 case RIFLE_TURRET:
                     turret.range = 500.0f;
-                    turret.fireRate = 1.00f;
+                    turret.fireRate = 0.5f;
                     turret.bulletSpeed = 1000.0f;
                     break;
 
                 case MACHINEGUN_TURRET:
                     turret.range = 250.0f;
-                    turret.fireRate = 0.5f;
+                    turret.fireRate = 0.25f;
                     turret.bulletSpeed = 1000.0f;
                     break;
 
                 case SNIPER_TURRET:
                     turret.range = 750.0f;
-                    turret.fireRate = 1.5f;
+                    turret.fireRate = 1.00f;
                     turret.bulletSpeed = 2000.0f;
                     break;
                 }
@@ -778,11 +779,11 @@ int main()
         Color rifleColor =
             selectedTurret == RIFLE_TURRET ? DARKBLUE : GRAY;
 
-        Color machinegunColor =
-            selectedTurret == MACHINEGUN_TURRET ? RED : GRAY;
-
         Color sniperColor =
             selectedTurret == SNIPER_TURRET ? DARKGREEN : GRAY;
+
+        Color machinegunColor =
+            selectedTurret == MACHINEGUN_TURRET ? RED : GRAY;
 
         DrawText(
             TextFormat("%s Rifle - 20 Gold",
@@ -791,15 +792,15 @@ int main()
         );
 
         DrawText(
-            TextFormat("%s Machinegun - 50 Gold",
-                selectedTurret == MACHINEGUN_TURRET ? ">" : " "),
-            10, 133, 16, machinegunColor
+            TextFormat("%s Sniper - 40 Gold",
+                selectedTurret == SNIPER_TURRET ? ">" : " "),
+            10, 133, 16, sniperColor
         );
 
         DrawText(
-            TextFormat("%s Sniper - 80 Gold",
-                selectedTurret == SNIPER_TURRET ? ">" : " "),
-            10, 155, 16, sniperColor
+            TextFormat("%s Machinegun - 60 Gold",
+                selectedTurret == MACHINEGUN_TURRET ? ">" : " "),
+            10, 155, 16, machinegunColor
         );
         //Game Over
         if (lives <= 0)
