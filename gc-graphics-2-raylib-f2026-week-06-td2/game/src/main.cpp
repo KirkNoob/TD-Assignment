@@ -249,14 +249,6 @@ int main()
     while (!WindowShouldClose())
     {
         float dt = GetFrameTime();
-        // Start the current wave when Space is pressed.
-        if (!gameOver &&
-            !waveActive &&
-            currentWave <= totalWaves &&
-            IsKeyPressed(KEY_SPACE))
-        {
-            waveActive = true;
-        }
         // Select turret type
         if (IsKeyPressed(KEY_ONE))
             selectedTurret = RIFLE_TURRET;
